@@ -1,0 +1,73 @@
+No Sketch do processing
+
+// Importações necessárias
+import java.net.*;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.locks.*;
+
+// Variáveis globais
+ConnectionManager connectionManager;
+Keyboard keyboard;
+Mouse mouse;
+Arena arena;
+Data data;
+Screen screen;
+Handler handler;
+
+void setup() {
+  size(800, 800);
+  
+  try {
+    // Substitua pelo endereço e porta corretos do seu servidor
+    connectionManager = new ConnectionManager("localhost", 8000);
+    keyboard = new Keyboard();
+    mouse = new Mouse();
+    arena = new Arena();
+    data = new Data();
+    
+    // Inicializar a tela passando a referência para este PApplet
+    screen = new Screen(this, mouse, keyboard, arena, data); // Incluindo 'this' como primeiro parâmetro
+    
+    // Iniciar o handler em uma thread separada
+    handler = new Handler(connectionManager, keyboard, mouse, arena, data);
+    Thread handlerThread = new Thread(handler);
+    handlerThread.start();
+    
+    println("Cliente inicializado com sucesso!");
+  } 
+  catch (Exception e) {
+    println("Erro ao inicializar cliente: " + e.getMessage());
+    e.printStackTrace();
+  }
+}
+
+void draw() {
+  // Chamar o método draw do Screen
+  if (screen != null) {
+    screen.draw();
+  } else {
+    background(0);
+    fill(255);
+    textAlign(CENTER, CENTER);
+    text("Erro ao inicializar o cliente", width/2, height/2);
+  }
+}
+
+// Encaminhar eventos de teclado e mouse para a classe Screen
+void keyPressed() {
+  if (screen != null) {
+    screen.keyPressed();
+  }
+}
+
+void keyReleased() {
+  if (screen != null) {
+    screen.keyReleased();
+  }
+}
+
+Para correr
+
+erlc *.erl
+erl -noshell -s server start
